@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Zaylo</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0d0d0d;color:#fff}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:900}.logo span{color:#b6ff00}
+.search{margin:0 16px;background:#1e1e1e;border-radius:14px;padding:13px;color:#999}
+.banner{margin:16px;background:linear-gradient(135deg,#b6ff00,#2e7d00);color:#000;border-radius:18px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 16px}
+.card{background:#1b1b1b;border-radius:16px;overflow:hidden}.card img{width:100%;height:125px;object-fit:cover}
+.card div{padding:10px}.price{color:#b6ff00;font-weight:bold}
+button{background:#b6ff00;border:0;border-radius:12px;padding:12px;font-weight:bold;width:100%;margin:5px 0;color:#000}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:0;background:#222;color:#fff}
+.page{display:none;padding-bottom:95px}.active{display:block}.pad{padding:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#161616;display:flex;justify-content:space-around;padding:10px 0;text-align:center;font-size:12px}
+nav b{cursor:pointer}.box{background:#1b1b1b;border-radius:16px;padding:14px;margin:10px 0}
+.red{border:2px solid red}.red h3{color:red}.small{color:#aaa;font-size:13px}
+#auth{padding:28px 18px;text-align:center}.big{font-size:52px}
+</style></head><body>
+
+<section id="auth">
+<div class="logo big"><span>Z</span>AYLO</div>
+<p class="small">Belanja Aman Dijaga Admin</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="login">Masuk</button>
+<button id="daftar" style="background:#fff">Daftar akun baru</button>
+<p id="pesan" style="color:#ff6666"></p>
+</section>
+
+<section id="app" style="display:none">
+<div id="home" class="page active">
+<header><div class="logo"><span>Z</span>AYLO</div><div>🔔 🛒 <span id="count">0</span></div></header>
+<div class="search">🔍 Cari kaos, sepatu, tas...</div>
+<div class="banner"><b>🛡️ Duit Ditahan Admin</b><br><small>Saldo baru cair ke penjual setelah barang diterima.</small></div>
+<div class="grid" id="produk"></div>
+</div>
+
+<div id="sell" class="page pad"><h2>➕ Jual Barang</h2>
+<input id="nama" placeholder="Nama barang"><input id="harga" type="number" placeholder="Harga">
+<input id="deskripsi" placeholder="Deskripsi"><input id="foto" placeholder="Link foto (boleh kosong)">
+<button id="tambah">Terbitkan Barang</button></div>
+
+<div id="cart" class="page pad"><h2>🛒 Keranjang</h2><div id="cartList"></div>
+<h3 id="total"></h3><button id="checkout">Checkout, Duit Ditahan Admin</button></div>
+
+<div id="chat" class="page pad"><h2>💬 Chat Pesanan</h2>
+<div class="box" id="chatBox"><p class="small">Pembeli • Penjual</p>
+<p><b>Pembeli:</b> Kak barangnya ready?</p><p><b>Penjual:</b> Ready kak, silakan checkout</p></div>
+<input id="msg" placeholder="Tulis pesan..."><button id="kirim">Kirim</button>
+<button id="komplain" style="background:red;color:#fff">⚠️ KOMPLAIN, Kirim Bukti</button>
+<button id="selesai">✅ KOMPLAIN SELESAI</button></div>
+
+<div id="admin" class="page pad"><h2>🛡️ Panel Admin</h2>
+<div class="box red"><h3>KOMPLAIN AKTIF</h3><p>Pesanan terakhir • Saldo ditahan admin</p>
+<textarea id="note" placeholder="Catatan admin..."></textarea>
+<button onclick="alert('Saldo dicairkan ke penjual\n'+note.value)">Cairkan ke Penjual</button>
+<button style="background:red;color:#fff" onclick="alert('Duit direfund ke pembeli\n'+note.value)">Refund ke Pembeli</button></div>
+<p id="siapa" class="small"></p><button id="keluar" style="background:#fff">Keluar</button></div>
+
+<nav>
+<b onclick="show('home')">🏠<br>Beranda</b><b onclick="show('sell')">➕<br>Jual</b>
+<b onclick="show('cart')">🛒<br>Keranjang</b><b onclick="show('chat')">💬<br>Chat</b>
+<b id="navAdmin" style="display:none" onclick="show('admin')">🛡️<br>Admin</b>
+
+<script>
+let cart=[];
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function renderCart(){let t=0;cartList.innerHTML=cart.map(p=>{t+=p.harga;return `<div class="box">${p.nama} <b class="price">Rp${p.harga.toLocaleString('id-ID')}</b></div>`}).join('')||'<p class="small">Keranjang kosong</p>';total.innerText='Total: Rp'+t.toLocaleString('id-ID');count.innerText=cart.length}
+renderCart();
+kirim.onclick=()=>{if(msg.value){chatBox.innerHTML+=`<p><b>Saya:</b> ${msg.value}</p>`;msg.value=''}};
+komplain.onclick=()=>{chatBox.classList.add('red');chatBox.innerHTML+=`<p style="color:red"><b>⚠️ KOMPLAIN AKTIF, Saldo Ditahan</b></p><p><b style="color:red">ADMIN ZAYLO:</b> Halo, saya admin. Mohon kirim foto bukti dan video unboxing.</p>`};
+selesai.onclick=()=>{chatBox.classList.remove('red');chatBox.innerHTML+=`<p style="color:#b6ff00"><b>✅ KOMPLAIN SELESAI, saldo cair ke penjual</b></p>`};
+</script>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,addDoc,onSnapshot,query,orderBy,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAjhT0YVJHnib-YX_bybSHri3gXy657VEI",authDomain:"zaylo-bc606.firebaseapp.com",projectId:"zaylo-bc606",storageBucket:"zaylo-bc606.firebasestorage.app",messagingSenderId:"545531689578",appId:"1:545531689578:web:f60c54975e61307e18e813"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let items=[];
+daftar.onclick=async()=>{try{await createUserWithEmailAndPassword(auth,email.value,password.value)}catch(e){pesan.textContent=e.message}};
+login.onclick=async()=>{try{await signInWithEmailAndPassword(auth,email.value,password.value)}catch(e){pesan.textContent=e.message}};
+keluar.onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{authEl(u);if(u)siapa.textContent='Masuk sebagai '+u.email;if(u&&u.email=='rastastorereal@gmail.com')navAdmin.style.display='block'});
+function authEl(u){document.getElementById('auth').style.display=u?'none':'block';document.getElementById('app').style.display=u?'block':'none'}
+tambah.onclick=async()=>{if(!nama.value||!harga.value)return alert('Nama dan harga wajib diisi');
+await addDoc(collection(db,'products'),{nama:nama.value,harga:Number(harga.value),deskripsi:deskripsi.value,foto:foto.value,penjual:auth.currentUser.email,dibuat:serverTimestamp()});
+nama.value=harga.value=deskripsi.value=foto.value='';show('home');alert('Barang terbit')};
+onSnapshot(query(collection(db,'products'),orderBy('dibuat','desc')),s=>{
+items=s.docs.map(d=>d.data());
+const contoh=[{nama:'Kaos Oversize',harga:79000,foto:'https://picsum.photos/300/200?1'},{nama:'Sepatu Sneakers',harga:249000,foto:'https://picsum.photos/300/200?2'},{nama:'Tas Selempang',harga:129000,foto:'https://picsum.photos/300/200?3'},{nama:'Jam Tangan',harga:199000,foto:'https://picsum.photos/300/200?4'}];
+if(!items.length)items=contoh;
+produk.innerHTML=items.map((p,i)=>`<div class="card"><img src="${p.foto||'https://picsum.photos/300/200?'+i}"><div><b>${p.nama}</b><p class="price">Rp${Number(p.harga).toLocaleString('id-ID')}</p><button onclick="cart.push(window.items[${i}]);renderCart();alert('Masuk keranjang')">+ Keranjang</button></div></div>`).join('');
+window.items=items});
+checkout.onclick=async()=>{if(!cart.length)return alert('Keranjang kosong');
+await addDoc(collection(db,'orders'),{pembeli:auth.currentUser.email,barang:cart,total:cart.reduce((a,b)=>a+b.harga,0),status:'duit ditahan admin',dibuat:serverTimestamp()});
+let t=cart.reduce((a,b)=>a+b.harga,0);cart=[];renderCart();tampilQR(t)};
+function tampilQR(t){let d=document.createElement('div');d.style='position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML=`<div style="background:#fff;padding:12px;border-radius:16px;max-height:92vh;overflow:auto;text-align:center;max-width:85%;color:#111;color:#111"><h3>Scan QRIS buat bayar</h3><img src="https://i.postimg.cc/50QVKY2G/IMG-20261228-WA0107.jpg" style="width:190px;max-width:100%;max-height:50vh;object-fit:contain"><p><b>Total: Rp${t.toLocaleString('id-ID')}</b></p><p>Pesanan dibuat. Duit ditahan admin sampai barang sampai.</p><button onclick="this.closest('div').parentElement.remove();show('chat')" style="background:#16a34a;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-size:16px">Sudah Bayar</button></div>`;document.body.appendChild(d)} </script></body></html>
